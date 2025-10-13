@@ -97,7 +97,7 @@
       message.innerHTML = `<div class="success">${text}</div>`;
     }
 
-    // Tangani submit (AJAX)
+    //submit (AJAX)
     form.addEventListener('submit', async (e) => {
       // Jika user punya JS, kita tangani lewat AJAX — hentikan submit default
       e.preventDefault();
@@ -121,22 +121,21 @@
             // jika butuh csrf: 'X-CSRF-Token': document.getElementById('_csrf').value
           },
           body: JSON.stringify(payload),
-          credentials: 'include' // sertakan cookie jika ada
+          credentials: 'include' 
         });
 
-        // Pastikan server mengembalikan JSON
+    
         const data = await res.json();
 
         if(res.ok && data.success){
           showSuccess(data.message || 'Berhasil masuk — mengalihkan...');
-          // contoh: simpan token di localStorage (jika perlu) dan redirect
+    
           if(data.token) localStorage.setItem('auth_token', data.token);
-          // redirect setelah delay singkat
+          
           setTimeout(()=>{
             window.location.href = data.redirect || '/dashboard';
           }, 700);
         } else {
-          // jika server mengembalikan error:
           showError(data.message || 'Gagal masuk. Periksa kredensial Anda.');
         }
       } catch(err){
