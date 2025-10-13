@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>form</h1>
+    <form>
+        
+        <label for="nama"><b>Nama Mahasiswa:</b></label>
+        <div style="position: relative;">
+        <input type="text" id="nama" name="nama" placeholder="Ketik nama...">
+        <div class="suggestions" id="namaList"></div>
+        </div>
+
+        <br>
+
+        <div>
+        <label for="nim"><b>NIM:</b></label><br/>
+        <input type="text" id="nim" name="nim" placeholder="Contoh: 502622XXXX">
+        </div>
+        <br/>
+
+        <div>
+        <label for="matkul"><b>Mata Kuliah:</b></label><br>
+        <select id="matkul" name="matkul">
+        <option value="">-- Pilih Mata Kuliah --</option>
+        <option>Pemrograman Web</option>
+        <option>Jaringan Komputer</option>
+        <option>Struktur Data</option>
+        <option>Basis Data</option>
+        </select>
+        </div>
+
+        <br/>
+        
+        <div>
+        <label for="dosen"><b>Dosen:</b></label><br>
+        <select id="dosen" name="dosen">
+        <option value="">-- Pilih Dosen --</option>
+        <option>Pak FB</option>
+        <option>Bu SW</option>
+        <option>Pak AB</option>
+        <option>Bu SC</option>
+        </select>
+        </div>
+
+        <br/>
+
+        <button type="submit">Kirim</button>
+   
+
+    </form>
+
+         <script src="pert6.js"></script>
+
+</body>
+</html>

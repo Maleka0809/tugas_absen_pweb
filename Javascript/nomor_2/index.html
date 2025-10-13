@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pencari Kode Pos Indonesia</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Pencarian Kode Pos Indonesia</h1>
+
+    <form id="form">
+      <label for="provinsi">Provinsi</label>
+      <select id="provinsi" required>
+        <option value="">-- Pilih Provinsi --</option>
+      </select>
+
+      <br>
+      <label for="kota">Kabupaten / Kota</label>
+      <select id="kota" required disabled>
+        <option value="">-- Pilih Kabupaten/Kota --</option>
+      </select>
+
+      <br>
+      <label for="kecamatan">Kecamatan</label>
+      <select id="kecamatan" required disabled>
+        <option value="">-- Pilih Kecamatan --</option>
+      </select>
+
+      <div class="actions">
+        <button type="submit" id="cariBtn">Cari Kode Pos</button>
+        <button type="button" id="resetBtn">Reset</button>
+      </div>
+    </form>
+
+    <section id="hasil" class="hasil" aria-live="polite">
+    </section>
+
+    
+  </main>
+
+  <script src="nomor2.js"></script>
+</body>
+</html>
