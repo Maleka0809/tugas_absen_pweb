@@ -58,27 +58,32 @@
   </form>
 
   <div id="result"></div>
+<script>
+  $(document).ready(function(){
+    $("#myForm").submit(function(e){
+      e.preventDefault(); // mencegah halaman reload
 
-  <script>
-    $(document).ready(function(){
-      $("#myForm").submit(function(e){
-        e.preventDefault(); // mencegah reload halaman
+      // Ambil data dari form
+      const formData = $(this).serializeArray();
+      const dataObj = {};
+      formData.forEach(item => dataObj[item.name] = item.value);
 
-        $.ajax({
-          url: "submit.php", // file PHP yang akan menerima data
-          type: "POST",
-          data: $(this).serialize(), // ambil semua input dari form
-          success: function(response){
-            $("#result").html("<span style='color:green'>" + response + "</span>");
-            $("#myForm")[0].reset(); // reset form setelah sukses
-          },
-          error: function(){
-            $("#result").html("<span style='color:red'>Terjadi kesalahan, coba lagi!</span>");
-          }
-        });
-      });
+      // Simulasi proses pengiriman ke server
+      $("#result").html("<span style='color:blue'>Mengirim data...</span>");
+
+      setTimeout(function(){
+        // Simulasi "response sukses"
+        $("#result").html(
+          `<span style='color:green'>
+            Terima kasih ${dataObj.name}, pesanmu berhasil dikirim!
+          </span>`
+        );
+        $("#myForm")[0].reset();
+      }, 1000); // delay 1 detik biar realistis
     });
-  </script>
+  });
+</script>
+
 
 </body>
 </html>
