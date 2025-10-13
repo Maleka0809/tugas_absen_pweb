@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login (AJAX) — Contoh</title>
+  <style>
+    :root{--bg:#f5f7fb;--card:#fff;--accent:#2563eb;--danger:#dc2626}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:var(--bg)}
+    .card{background:var(--card);padding:28px;border-radius:12px;box-shadow:0 6px 20px rgba(10,10,20,.08);width:360px}
+    h1{font-size:20px;margin:0 0 12px}
+    .field{margin-bottom:12px}
+    label{display:block;font-size:13px;margin-bottom:6px}
+    input[type=text],input[type=password]{width:100%;padding:10px 12px;border:1px solid #e6e9ef;border-radius:8px;box-sizing:border-box}
+    .row{display:flex;gap:8px}
+    .btn{background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:8px;cursor:pointer}
+    .btn[disabled]{opacity:.6;cursor:default}
+    .muted{font-size:13px;color:#6b7280}
+    .error{color:var(--danger);font-size:13px;margin-top:8px}
+    .success{color:green;font-size:13px;margin-top:8px}
+    .spinner{border:3px solid rgba(255,255,255,.25);border-top-color:rgba(255,255,255,.9);height:14px;width:14px;border-radius:999px;display:inline-block;vertical-align:middle;animation:spin 1s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .actions{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+    .show-pass{font-size:12px;color:#374151;cursor:pointer}
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <h1>Masuk ke akun kamu</h1>
+
+    <!-- Progressive enhancement: form punya action sehingga masih berfungsi jika JS mati -->
+    <form id="loginForm" action="/api/login" method="POST">
+      <div class="field">
+        <label for="email">Email atau username</label>
+        <input id="email" name="email" type="text" autocomplete="username" required />
+      </div>
+
+      <div class="field">
+        <label for="password">Kata sandi</label>
+        <div class="row">
+          <input id="password" name="password" type="password" autocomplete="current-password" required />
+          <button type="button" id="togglePass" class="muted show-pass" aria-pressed="false">Tunjukkan</button>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <input id="remember" name="remember" type="checkbox" />
+        <label for="remember" class="muted">Ingat saya</label>
+      </div>
+
+      <div class="actions">
+        <small class="muted">Belum punya akun? <a href="#">Daftar</a></small>
+        <button id="submitBtn" class="btn" type="submit">Masuk</button>
+      </div>
+
+      <div id="message" aria-live="polite"></div>
+
+      <!-- CSRF token placeholder: jika backend gunakan token, isi di sini -->
+      <input type="hidden" name="_csrf" id="_csrf" value="" />
+    </form>
+
+    <hr style="margin:16px 0" />
+    <p class="muted" style="font-size:12px">Contoh ini menggunakan fetch() untuk mengirim request login secara AJAX. Lihat komentar di bagian bawah untuk contoh server sederhana.</p>
+  </main>
+
+  <script>
+    // Elemen
+    const form = document.getElementById('loginForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const message = document.getElementById('message');
+    const togglePass = document.getElementById('togglePass');
+    const password = document.getElementById('password');
+
+    // Toggle show/hide password
+    togglePass.addEventListener('click', () => {
+      const isHidden = password.type === 'password';
+      password.type = isHidden ? 'text' : 'password';
+      togglePass.textContent = isHidden ? 'Sembunyikan' : 'Tunjukkan';
+      togglePass.setAttribute('aria-pressed', String(isHidden));
+    });
+
+    // Helper UI
+    function setLoading(loading){
+      if(loading){
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner" role="status" aria-hidden="true"></span> Sedang masuk...';
+      } else {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Masuk';
+      }
+    }
+
+    function showError(text){
+      message.innerHTML = `<div class="error">${text}</div>`;
+    }
+    function showSuccess(text){
+      message.innerHTML = `<div class="success">${text}</div>`;
+    }
+
+    // Tangani submit (AJAX)
+    form.addEventListener('submit', async (e) => {
+      // Jika user punya JS, kita tangani lewat AJAX — hentikan submit default
+      e.preventDefault();
+      message.textContent = '';
+
+      // Validasi singkat di client
+      const emailVal = form.email.value.trim();
+      const passVal = form.password.value;
+      if(!emailVal || !passVal){ showError('Mohon isi email/username dan kata sandi.'); return; }
+
+      // Siapkan payload — gunakan FormData atau JSON sesuai API
+      const payload = { email: emailVal, password: passVal, remember: form.remember.checked };
+
+      setLoading(true);
+
+      try{
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            // jika butuh csrf: 'X-CSRF-Token': document.getElementById('_csrf').value
+          },
+          body: JSON.stringify(payload),
+          credentials: 'include' // sertakan cookie jika ada
+        });
+
+        // Pastikan server mengembalikan JSON
+        const data = await res.json();
+
+        if(res.ok && data.success){
+          showSuccess(data.message || 'Berhasil masuk — mengalihkan...');
+          // contoh: simpan token di localStorage (jika perlu) dan redirect
+          if(data.token) localStorage.setItem('auth_token', data.token);
+          // redirect setelah delay singkat
+          setTimeout(()=>{
+            window.location.href = data.redirect || '/dashboard';
+          }, 700);
+        } else {
+          // jika server mengembalikan error:
+          showError(data.message || 'Gagal masuk. Periksa kredensial Anda.');
+        }
+      } catch(err){
+        console.error(err);
+        showError('Terjadi kesalahan jaringan. Coba lagi.');
+      } finally{
+        setLoading(false);
+      }
+    });
+
+    
